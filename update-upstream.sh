@@ -31,6 +31,13 @@ need git git
 need curl curl
 need jq jq
 
+# 本地指针可能指向一个还没下载下来的提交（例如提交是在网页上做的），
+# 这时 git 会报 broken/unknown revision。先 fetch 一次把对象补齐再说。
+if ! git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+  echo "  本地缺少提交对象，先从远端补齐…"
+  git fetch origin --prune
+fi
+
 # ── 1. 上游最新提交（ls-remote 只问一个 SHA，不下载仓库） ─────
 LATEST="$(git ls-remote "https://github.com/${UPSTREAM}.git" HEAD 2>/dev/null | cut -f1 | tr -d " \r\n")"
 [ -n "$LATEST" ] || { echo "✗ 取不到上游信息，检查网络"; exit 1; }
