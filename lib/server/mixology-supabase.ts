@@ -24,11 +24,16 @@ export type MixologyRestResult<T> =
   | { ok: true; data: T; status: number }
   | { ok: false; error: string; status: number };
 
+// 同 supabase-rest：剥掉 URL 里多余 /rest/v1 后缀，避免拼成畸形路径。
+function normalizeMixologyBaseUrl(raw: string): string {
+  return (raw || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "").replace(/\/+$/, "");
+}
+
 export function getMixologySupabaseConfig(): MixologySupabaseConfig | null {
   const url = (process.env.MIXOLOGY_SUPABASE_URL ?? "").trim();
   const key = (process.env.MIXOLOGY_SUPABASE_SERVICE_ROLE_KEY ?? "").trim();
   if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
+  return { url: normalizeMixologyBaseUrl(url), key };
 }
 
 export function mixologySupabaseHeaders(config: { key: string }): HeadersInit {

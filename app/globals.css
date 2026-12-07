@@ -49,3 +49,15 @@
   --font-size-lg: 17px;  --font-size-xl: 20px;
   --font-size-2xl: 24px; --font-size-3xl: 30px;
 }
+
+/* 隐藏 Netlify 免费站注入的右下角「Powered by Netlify」角标：
+   它是个 srcdoc iframe（#nl-badge-frame），固定定位后会压住 dock 上的键。 */
+#nl-badge-frame,
+#nl-hud-frame,
+iframe[id^="nl-"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

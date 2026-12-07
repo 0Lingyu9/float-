@@ -1,3 +1,10 @@
+// 容忍 SUPABASE_URL 被填成带路径的写法（如 https://xxx.supabase.co/rest/v1）。
+// 调用处统一拼 `${url}/rest/v1/...`，URL 里再带 /rest/v1 会拼出畸形路径，
+// Supabase 会回 "Invalid path specified in request URL"。这里只保留 origin。
+function normalizeSupabaseBaseUrl(raw: string): string {
+  return (raw || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "").replace(/\/+$/, "");
+}
+
 type SupabaseConfig = {
   url: string;
   key: string;
@@ -11,7 +18,7 @@ export function getSupabaseServerConfig(): SupabaseConfig | null {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
+  return { url: normalizeSupabaseBaseUrl(url), key };
 }
 
 export function formatSupabaseRestError(err: unknown): string {
