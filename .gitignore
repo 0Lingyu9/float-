@@ -47,3 +47,8 @@ android-shell/**/build/
 *.jks
 *.p12
 *.pfx
+
+# Cloudflare / OpenNext 构建产物与本地密钥
+.open-next/
+.dev.vars
+.wrangler/
