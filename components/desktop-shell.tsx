@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, memo, useCallback, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 
 import { updateStatusBarTone } from "@/lib/bg-tone";
 import { loadDeviceCompatibilitySettings } from "@/lib/device-compatibility";
@@ -15,11 +16,9 @@ import { ensureAppStyles } from "@/components/css-import-enhancer";
 import { PhoneThemeApp } from "@/components/phone-theme-app";
 import { PhoneCharacterApp } from "@/components/phone-character-app";
 import { PhoneSettingsApp } from "@/components/phone-settings-app";
-import { PhoneChatApp } from "@/components/chat/phone-chat-app";
 import { WalletApp } from "@/components/wallet-app";
 import { AnonymousQaApp } from "@/components/anonymous-qa-app";
 import { PhonePlaceholderApp } from "@/components/phone-placeholder-app";
-import MusicApp from "@/components/music/music-app";
 import MusicPlayer from "@/components/music/music-player";
 import MusicFloat from "@/components/music/music-float";
 import MiniAppWindow from "@/components/music/mini-app-window";
@@ -30,9 +29,6 @@ import { ResourceHubApp } from "@/components/resource-hub/resource-hub-app";
 import "@/lib/qa-error-log";
 import { RealityBridgeApp } from "@/components/reality-bridge-app";
 import { REALITY_BRIDGE_APP_EVENT_NAME, REALITY_BRIDGE_DATA_EVENT } from "@/lib/reality-bridge/types";
-import { DiaryApp } from "@/components/diary/diary-app";
-import { XiaohongshuApp } from "@/components/xiaohongshu/xiaohongshu-app";
-import { StoryApp } from "@/components/story/story-app";
 import { LifeEngineApp } from "@/components/life/life-engine-app";
 import { ArchiveRoomApp } from "@/components/archive-room-app";
 import { MemoArchiveApp } from "@/components/memo-archive-app";
@@ -52,13 +48,7 @@ import { PerceptionBootstrap } from "@/components/perception/perception-bootstra
 import { MascotPreviewHost } from "@/components/mascot/mascot-preview-host";
 import { useMusicControlsOptional } from "@/lib/music-context";
 import { PhoneResourcesApp, type ResourceSubPage } from "@/components/phone-resources-app";
-import { CheckPhoneApp } from "@/components/checkphone/checkphone-app";
-import { ShoppingApp } from "@/components/shopping/shopping-app";
-import { GameHubApp } from "@/components/game/game-hub-app";
-import { MixologyApp } from "@/components/mixology/mixology-app";
 import InterviewMagazineApp from "@/components/interview/interview-magazine-app";
-import { CoCreateApp } from "@/components/cocreate/cocreate-app";
-import { AppMarketApp } from "@/components/app-market/app-market-app";
 import { CustomAppRunner } from "@/components/app-market/custom-app-runner";
 import { CustomAppForegroundBoundary } from "@/components/app-market/custom-app-failure";
 import { hydrateKvDb, kvGet, kvSet, kvRemove, kvKeysWithPrefix } from "@/lib/kv-db";
@@ -167,6 +157,63 @@ import { canSendShellNotification, sendShellNotification } from "@/lib/shell-not
 import type { ChatSharePayload } from "@/lib/chat-share";
 import { completePendingMcpOAuthCallback } from "@/lib/tool-executor";
 import { LayoutGrid, LoaderCircle, RefreshCw } from "lucide-react";
+
+// 首屏用不到的 App 一律 next/dynamic：它们本来就是点击后才渲染
+// （见 activeApp 的条件分支），静态 import 会把整块实现塞进首页 chunk，
+// 把首屏 JS 撑到 6.9MB，Android WebView 上就是白屏。
+
+const PhoneChatApp = dynamic(
+  () => import("@/components/chat/phone-chat-app").then((m) => m.PhoneChatApp),
+  { ssr: false },
+);
+
+const MusicApp = dynamic(() => import("@/components/music/music-app"), { ssr: false });
+
+const DiaryApp = dynamic(
+  () => import("@/components/diary/diary-app").then((m) => m.DiaryApp),
+  { ssr: false },
+);
+
+const XiaohongshuApp = dynamic(
+  () => import("@/components/xiaohongshu/xiaohongshu-app").then((m) => m.XiaohongshuApp),
+  { ssr: false },
+);
+
+const StoryApp = dynamic(
+  () => import("@/components/story/story-app").then((m) => m.StoryApp),
+  { ssr: false },
+);
+
+const CheckPhoneApp = dynamic(
+  () => import("@/components/checkphone/checkphone-app").then((m) => m.CheckPhoneApp),
+  { ssr: false },
+);
+
+const ShoppingApp = dynamic(
+  () => import("@/components/shopping/shopping-app").then((m) => m.ShoppingApp),
+  { ssr: false },
+);
+
+const GameHubApp = dynamic(
+  () => import("@/components/game/game-hub-app").then((m) => m.GameHubApp),
+  { ssr: false },
+);
+
+const MixologyApp = dynamic(
+  () => import("@/components/mixology/mixology-app").then((m) => m.MixologyApp),
+  { ssr: false },
+);
+
+const CoCreateApp = dynamic(
+  () => import("@/components/cocreate/cocreate-app").then((m) => m.CoCreateApp),
+  { ssr: false },
+);
+
+const AppMarketApp = dynamic(
+  () => import("@/components/app-market/app-market-app").then((m) => m.AppMarketApp),
+  { ssr: false },
+);
+
 
 const EMOJI_FONTS = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla"';
 
