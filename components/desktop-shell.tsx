@@ -1,7 +1,6 @@
 "use client";
 
 import { Component, memo, useCallback, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 
 import { updateStatusBarTone } from "@/lib/bg-tone";
 import { loadDeviceCompatibilitySettings } from "@/lib/device-compatibility";
@@ -14,27 +13,52 @@ import { startMomentsService, stopMomentsService } from "@/lib/moments-engine";
 import { bgTimerCleanup } from "@/lib/bg-timer";
 import { ensureAppStyles } from "@/components/css-import-enhancer";
 import { PhoneThemeApp } from "@/components/phone-theme-app";
+import { PhoneCharacterApp } from "@/components/phone-character-app";
 import { PhoneSettingsApp } from "@/components/phone-settings-app";
+import { PhoneChatApp } from "@/components/chat/phone-chat-app";
 import { WalletApp } from "@/components/wallet-app";
 import { AnonymousQaApp } from "@/components/anonymous-qa-app";
 import { PhonePlaceholderApp } from "@/components/phone-placeholder-app";
+import MusicApp from "@/components/music/music-app";
 import MusicPlayer from "@/components/music/music-player";
 import MusicFloat from "@/components/music/music-float";
 import MiniAppWindow from "@/components/music/mini-app-window";
 import { PhoneCalendarApp } from "@/components/calendar-app";
 import { PhoneQaApp } from "@/components/phone-qa-app";
 import { ChatPluginPageBoundary } from "@/components/chat/chat-plugin-page-boundary";
+import { ResourceHubApp } from "@/components/resource-hub/resource-hub-app";
 import "@/lib/qa-error-log";
+import { RealityBridgeApp } from "@/components/reality-bridge-app";
 import { REALITY_BRIDGE_APP_EVENT_NAME, REALITY_BRIDGE_DATA_EVENT } from "@/lib/reality-bridge/types";
+import { DiaryApp } from "@/components/diary/diary-app";
+import { XiaohongshuApp } from "@/components/xiaohongshu/xiaohongshu-app";
+import { StoryApp } from "@/components/story/story-app";
+import { LifeEngineApp } from "@/components/life/life-engine-app";
+import { ArchiveRoomApp } from "@/components/archive-room-app";
+import { MemoArchiveApp } from "@/components/memo-archive-app";
+import { PhotoWallApp } from "@/components/photo-wall-app";
+import { WatchTogetherApp } from "@/components/watch-together-app";
 import { CALL_STATS_ENTRY_HTML } from "@/lib/builtin-apps/call-stats-source";
+import { HEARTCRAFT_ENTRY_HTML } from "@/lib/builtin-apps/heartcraft-source";
 import { buildHeartcraftApp, HEARTCRAFT_APP_ID } from "@/lib/builtin-apps/heartcraft-meta";
 import { buildFocusCompanionApp, FOCUS_COMPANION_APP_ID } from "@/lib/builtin-apps/focus-companion-meta";
 import { isHeartcraftInstalled, isFocusCompanionInstalled } from "@/lib/builtin-apps/registry";
+import { VnApp } from "@/components/vn/vn-app";
+import ReadingApp from "@/components/reading/reading-app";
+import MapApp from "@/components/map/map-app";
+import { DwellingApp } from "@/components/dwelling/dwelling-app";
 import { MascotFloat } from "@/components/mascot/mascot-float";
 import { PerceptionBootstrap } from "@/components/perception/perception-bootstrap";
 import { MascotPreviewHost } from "@/components/mascot/mascot-preview-host";
 import { useMusicControlsOptional } from "@/lib/music-context";
 import { PhoneResourcesApp, type ResourceSubPage } from "@/components/phone-resources-app";
+import { CheckPhoneApp } from "@/components/checkphone/checkphone-app";
+import { ShoppingApp } from "@/components/shopping/shopping-app";
+import { GameHubApp } from "@/components/game/game-hub-app";
+import { MixologyApp } from "@/components/mixology/mixology-app";
+import InterviewMagazineApp from "@/components/interview/interview-magazine-app";
+import { CoCreateApp } from "@/components/cocreate/cocreate-app";
+import { AppMarketApp } from "@/components/app-market/app-market-app";
 import { CustomAppRunner } from "@/components/app-market/custom-app-runner";
 import { CustomAppForegroundBoundary } from "@/components/app-market/custom-app-failure";
 import { hydrateKvDb, kvGet, kvSet, kvRemove, kvKeysWithPrefix } from "@/lib/kv-db";
@@ -143,187 +167,6 @@ import { canSendShellNotification, sendShellNotification } from "@/lib/shell-not
 import type { ChatSharePayload } from "@/lib/chat-share";
 import { completePendingMcpOAuthCallback } from "@/lib/tool-executor";
 import { LayoutGrid, LoaderCircle, RefreshCw } from "lucide-react";
-import { AppChunkPreloader, registerPreloadableAppComponents } from "@/components/app-chunk-preloader";
-
-function AppLoading() {
-  return (
-    <div
-      className="app-loading-screen"
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#000000",
-        color: "rgba(255,255,255,0.55)",
-        gap: 8,
-        fontSize: 13,
-      }}
-    >
-      <LoaderCircle className="am-spin" size={18} />
-    </div>
-  );
-}
-
-const PhoneCharacterApp = dynamic(
-  () => import("@/components/phone-character-app").then((m) => m.PhoneCharacterApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const ResourceHubApp = dynamic(
-  () => import("@/components/resource-hub/resource-hub-app").then((m) => m.ResourceHubApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const RealityBridgeApp = dynamic(
-  () => import("@/components/reality-bridge-app").then((m) => m.RealityBridgeApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const LifeEngineApp = dynamic(
-  () => import("@/components/life/life-engine-app").then((m) => m.LifeEngineApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const ArchiveRoomApp = dynamic(
-  () => import("@/components/archive-room-app").then((m) => m.ArchiveRoomApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const MemoArchiveApp = dynamic(
-  () => import("@/components/memo-archive-app").then((m) => m.MemoArchiveApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const PhotoWallApp = dynamic(
-  () => import("@/components/photo-wall-app").then((m) => m.PhotoWallApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const WatchTogetherApp = dynamic(
-  () => import("@/components/watch-together-app").then((m) => m.WatchTogetherApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const VnApp = dynamic(
-  () => import("@/components/vn/vn-app").then((m) => m.VnApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const ReadingApp = dynamic(() => import("@/components/reading/reading-app"), { ssr: false, loading: AppLoading });
-
-const MapApp = dynamic(() => import("@/components/map/map-app"), { ssr: false, loading: AppLoading });
-
-const DwellingApp = dynamic(
-  () => import("@/components/dwelling/dwelling-app").then((m) => m.DwellingApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const InterviewMagazineApp = dynamic(() => import("@/components/interview/interview-magazine-app"), { ssr: false, loading: AppLoading });
-
-
-// 首屏用不到的 App 一律 next/dynamic：它们本来就是点击后才渲染
-// （见 activeApp 的条件分支），静态 import 会把整块实现塞进首页 chunk，
-// 把首屏 JS 撑到 6.9MB，Android WebView 上就是白屏。
-
-const PhoneChatApp = dynamic(
-  () => import("@/components/chat/phone-chat-app").then((m) => m.PhoneChatApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const MusicApp = dynamic(() => import("@/components/music/music-app"), { ssr: false, loading: AppLoading });
-
-const DiaryApp = dynamic(
-  () => import("@/components/diary/diary-app").then((m) => m.DiaryApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const XiaohongshuApp = dynamic(
-  () => import("@/components/xiaohongshu/xiaohongshu-app").then((m) => m.XiaohongshuApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const StoryApp = dynamic(
-  () => import("@/components/story/story-app").then((m) => m.StoryApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const CheckPhoneApp = dynamic(
-  () => import("@/components/checkphone/checkphone-app").then((m) => m.CheckPhoneApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const ShoppingApp = dynamic(
-  () => import("@/components/shopping/shopping-app").then((m) => m.ShoppingApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const GameHubApp = dynamic(
-  () => import("@/components/game/game-hub-app").then((m) => m.GameHubApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const MixologyApp = dynamic(
-  () => import("@/components/mixology/mixology-app").then((m) => m.MixologyApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const CoCreateApp = dynamic(
-  () => import("@/components/cocreate/cocreate-app").then((m) => m.CoCreateApp),
-  { ssr: false, loading: AppLoading },
-);
-
-const AppMarketApp = dynamic(
-  () => import("@/components/app-market/app-market-app").then((m) => m.AppMarketApp),
-  { ssr: false, loading: AppLoading },
-);
-
-/* 首屏空闲时预热这些 chunk：开屏不被它们拖慢，点开应用时又已经在缓存里。 */
-registerPreloadableAppComponents([
-  PhoneCharacterApp,
-  ResourceHubApp,
-  RealityBridgeApp,
-  LifeEngineApp,
-  ArchiveRoomApp,
-  MemoArchiveApp,
-  PhotoWallApp,
-  WatchTogetherApp,
-  VnApp,
-  ReadingApp,
-  MapApp,
-  DwellingApp,
-  InterviewMagazineApp,
-  PhoneChatApp,
-  MusicApp,
-  DiaryApp,
-  XiaohongshuApp,
-  StoryApp,
-  CheckPhoneApp,
-  ShoppingApp,
-  GameHubApp,
-  MixologyApp,
-  CoCreateApp,
-  AppMarketApp,
-]);
-
-
-
-// dynamic 组件首次点击时才下载 chunk。没给 loading 的话下载期间渲染 null，
-// 表现就是「点应用先白一下」——这里统一给一个和手机壳同色的加载态。
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 const EMOJI_FONTS = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla"';
 
@@ -414,29 +257,7 @@ type BackgroundCustomApp = {
 };
 
 /** 内置「心意手作工坊」：1:1 复用 heartcraft.doris 1.3.1 的 HTML，由 CustomAppRunner 挂载。 */
-/** 不含入口 HTML 的轻量定义：首屏/未加载时用它占位，避免触发 621KB 的 HTML chunk。 */
-const HEARTCRAFT_META_STUB: InstalledCustomApp = buildHeartcraftApp("");
-
-let heartcraftBuiltinAppCache: ReturnType<typeof buildHeartcraftApp> | null = null;
-let heartcraftBuiltinAppPromise: Promise<ReturnType<typeof buildHeartcraftApp>> | null = null;
-/** 已加载时的同步取值（未加载返回 null，由调用方决定是否等待）。 */
-function peekHeartcraftBuiltinApp() {
-  return heartcraftBuiltinAppCache;
-}
-/** 内置「心意手作工坊」的完整定义（含 621KB 入口 HTML）。
- *  用动态 import 拆成独立 chunk：首屏不下载这份 HTML，只在真正打开/后台挂载时才拉。 */
-async function loadHeartcraftBuiltinApp() {
-  if (heartcraftBuiltinAppCache) return heartcraftBuiltinAppCache;
-  if (!heartcraftBuiltinAppPromise) {
-    heartcraftBuiltinAppPromise = import("@/lib/builtin-apps/heartcraft-source").then(({ HEARTCRAFT_ENTRY_HTML }) => {
-      heartcraftBuiltinAppCache = buildHeartcraftApp(HEARTCRAFT_ENTRY_HTML);
-      return heartcraftBuiltinAppCache;
-    }).finally(() => {
-      heartcraftBuiltinAppPromise = null;
-    });
-  }
-  return heartcraftBuiltinAppPromise;
-}
+const HEARTCRAFT_BUILTIN_APP = buildHeartcraftApp(HEARTCRAFT_ENTRY_HTML);
 
 /** 内置「角色陪伴专注」：HTML 约 1MB，桌面壳只保存元信息，实体 HTML 在 openApp/后台事件时动态 import，
  *  避免把 1MB 字符串拖进主 bundle。挂载与运行协议同 heartcraft（CustomAppRunner + AiPhone 桥）。 */
@@ -2085,13 +1906,13 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   }, []);
 
   useEffect(() => {
-    const unregister = registerCustomAppBackgroundToolExecutor(async payload => {
-      /* 内置应用的工具是通过注册表拿到的「元信息 stub」（entryHtml 为空），
-         真正起后台环境时得换成带 HTML 的完整定义，否则挂出来是空白页。 */
-      const bgApp = payload.app.id === HEARTCRAFT_APP_ID ? await loadHeartcraftBuiltinApp()
-        : payload.app.id === FOCUS_COMPANION_META_APP.id ? (focusCompanionAppRef.current ?? FOCUS_COMPANION_META_APP)
-        : payload.app;
-      return new Promise<unknown>((resolve, reject) => {
+    const unregister = registerCustomAppBackgroundToolExecutor(payload => (
+      new Promise<unknown>((resolve, reject) => {
+        /* 内置应用的工具是通过注册表拿到的「元信息 stub」（entryHtml 为空），
+           真正起后台环境时得换成带 HTML 的完整定义，否则挂出来是空白页。 */
+        const bgApp = payload.app.id === HEARTCRAFT_BUILTIN_APP.id ? HEARTCRAFT_BUILTIN_APP
+          : payload.app.id === FOCUS_COMPANION_META_APP.id ? (focusCompanionAppRef.current ?? FOCUS_COMPANION_META_APP)
+          : payload.app;
         const id = `bg_tool_${Date.now()}_${++backgroundRunSeqRef.current}_${bgApp.id}`;
         const timeoutMs = customAppBackgroundTimeoutMs(payload.tool.timeoutMs);
         const timeoutId = window.setTimeout(() => {
@@ -2121,8 +1942,8 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
             },
           },
         ]);
-      });
-    });
+      })
+    ));
     return () => {
       unregister();
       for (const [id, pending] of pendingCustomAppBackgroundToolsRef.current.entries()) {
@@ -2135,7 +1956,7 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   }, []);
 
   useEffect(() => {
-    const handleCustomAppBackgroundChatEvent = async (event: Event) => {
+    const handleCustomAppBackgroundChatEvent = (event: Event) => {
       try {
         const message = (event as CustomEvent<{ message?: ChatMessage }>).detail?.message;
         if (!message || message.origin === "custom_app_background" || !message.sessionId) return;
@@ -2148,15 +1969,15 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
         };
         /* 内置应用不在 installed 列表里，但同样要接聊天事件（否则关掉 APP 就不会自动开工）。
            用户自己装了同一个 app 时，让市场版接管，避免两套一起跑。 */
-        const heartcraftBgApps = (isHeartcraftInstalled() || customApps.some(app => app.id === HEARTCRAFT_APP_ID))
+        const heartcraftBgApps = (isHeartcraftInstalled() || customApps.some(app => app.id === HEARTCRAFT_BUILTIN_APP.id))
           ? customApps
-          : [...customApps, await loadHeartcraftBuiltinApp()];
+          : [...customApps, HEARTCRAFT_BUILTIN_APP];
         const focusCompanionBgApp = focusCompanionAppRef.current ?? FOCUS_COMPANION_META_APP;
         const bgApps = (!isFocusCompanionInstalled() && customApps.every(app => app.id !== FOCUS_COMPANION_META_APP.id))
           ? [...heartcraftBgApps, focusCompanionBgApp]
           : heartcraftBgApps;
         const nextRuns = bgApps
-          .filter(app => !(app.id === HEARTCRAFT_APP_ID && activeApp === "heartcraft"))
+          .filter(app => !(app.id === HEARTCRAFT_BUILTIN_APP.id && activeApp === "heartcraft"))
           .filter(app => !(app.id === FOCUS_COMPANION_META_APP.id && activeApp === "focuscompanion"))
           .map(app => ({ app, subscription: getBackgroundChatMessageSubscription(app) }))
           .filter((item): item is { app: InstalledCustomApp; subscription: CustomAppEventRecord } => Boolean(item.subscription))
@@ -2834,26 +2655,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
   }
 
   function openBuiltinHeartcraft(launchContext: Record<string, unknown> = {}): void {
-    const marketApp = getFreshInstalledCustomApp(HEARTCRAFT_APP_ID);
+    const marketApp = getFreshInstalledCustomApp(HEARTCRAFT_BUILTIN_APP.id);
     if (marketApp) {
       activateCustomApp(marketApp.id, launchContext);
       checkCustomAppUpdateInBackground(marketApp, launchContext);
       return;
     }
-    /* 先把 621KB 的入口 HTML chunk 拉下来再挂载，避免用空 HTML 渲染出白页。 */
-    if (!heartcraftBuiltinAppCache) {
-      void loadHeartcraftBuiltinApp().then(() => {
-        setCustomAppLaunchContext({
-          appId: HEARTCRAFT_APP_ID,
-          context: launchContext,
-          returnTo: customAppReturnTargetFromLaunchContext(launchContext),
-        });
-        setActiveApp("heartcraft");
-      });
-      return;
-    }
     setCustomAppLaunchContext({
-      appId: HEARTCRAFT_APP_ID,
+      appId: HEARTCRAFT_BUILTIN_APP.id,
       context: launchContext,
       returnTo: customAppReturnTargetFromLaunchContext(launchContext),
     });
@@ -2898,7 +2707,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     const app = getFreshInstalledCustomApp(appId);
     if (!app) {
       /* 聊天卡片点进来：如果是内置应用（不在 installed 列表里），直接打开内置版 */
-      if (appId === HEARTCRAFT_APP_ID) {
+      if (appId === HEARTCRAFT_BUILTIN_APP.id) {
         openBuiltinHeartcraft(launchContext);
         return;
       }
@@ -4999,20 +4808,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#121110;color:rgb
     }
 
     if (activeApp === "heartcraft") {
-      const heartcraftApp = peekHeartcraftBuiltinApp() ?? HEARTCRAFT_META_STUB;
       return (
         <CustomAppForegroundBoundary
-          key={HEARTCRAFT_APP_ID}
-          appName={heartcraftApp.name}
-          appId={HEARTCRAFT_APP_ID}
-          appVersion={heartcraftApp.version}
-          manifestId={heartcraftApp.manifest?.id}
+          key={HEARTCRAFT_BUILTIN_APP.id}
+          appName={HEARTCRAFT_BUILTIN_APP.name}
+          appId={HEARTCRAFT_BUILTIN_APP.id}
+          appVersion={HEARTCRAFT_BUILTIN_APP.version}
+          manifestId={HEARTCRAFT_BUILTIN_APP.manifest?.id}
           onClose={() => setActiveApp(null)}
         >
           <CustomAppRunner
-            app={heartcraftApp}
-            launchContext={customAppLaunchContext?.appId === HEARTCRAFT_APP_ID ? customAppLaunchContext.context : null}
-            onClose={() => closeCustomAppRunner(heartcraftApp)}
+            app={HEARTCRAFT_BUILTIN_APP}
+            launchContext={customAppLaunchContext?.appId === HEARTCRAFT_BUILTIN_APP.id ? customAppLaunchContext.context : null}
+            onClose={() => closeCustomAppRunner(HEARTCRAFT_BUILTIN_APP)}
             onNotice={setNotice}
           />
         </CustomAppForegroundBoundary>
