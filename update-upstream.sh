@@ -142,6 +142,18 @@ fi
 echo "$LATEST" > "$BASE_FILE"
 git add -A
 git commit -m "chore: 合并上游 ${UPSTREAM} ${BASE:0:7} → ${LATEST:0:7}"
-git push
+
+# 远端可能已经有别人（比如在电脑/网页上）提交过东西，直接 push 会被拒。
+# 先把远端拉到本地再推，避免每次都要手动处理。
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if ! git push 2>/dev/null; then
+  echo "  远端有新提交，先拉下来再推…"
+  if git pull --rebase --autostash origin "$BRANCH"; then
+    git push
+  else
+    echo "✗ 自动对齐失败，有冲突需要手动处理：git pull --rebase origin $BRANCH"
+    exit 1
+  fi
+fi
 echo
 echo "✅ 完成并已推送。Netlify 一两分钟内自动重建。"
