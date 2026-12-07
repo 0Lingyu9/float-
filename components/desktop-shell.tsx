@@ -11,7 +11,6 @@ import { startCharacterIncomeScheduler } from "@/lib/economy/character-income";
 import { installLifeScheduleProactiveScheduler } from "@/lib/life/life-proactive-scheduler";
 import { startMomentsService, stopMomentsService } from "@/lib/moments-engine";
 import { bgTimerCleanup } from "@/lib/bg-timer";
-import { ensureAppStyles } from "@/components/css-import-enhancer";
 import { PhoneThemeApp } from "@/components/phone-theme-app";
 import { PhoneCharacterApp } from "@/components/phone-character-app";
 import { PhoneSettingsApp } from "@/components/phone-settings-app";
@@ -1427,10 +1426,6 @@ export function DesktopShell({ initialThemeProfile, initialThemeAssets }: Deskto
   const [draftTheme, setDraftTheme] = useState<ThemeProfile>(() => initialThemeProfile ?? readInitialThemeProfile());
   useEffect(() => {
     activeAppRef.current = activeApp;
-  }, [activeApp]);
-  // 切到某个 App 时确保它的样式已经注入（首屏只加载了 4 个核心样式文件）。
-  useEffect(() => {
-    ensureAppStyles(activeApp);
   }, [activeApp]);
   // Listen for theme CSS updates from 小卷
   useEffect(() => {
