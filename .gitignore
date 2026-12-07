@@ -36,6 +36,8 @@ tools/weixin-local-assistant/config.txt
 .env.*
 !.env.example
 !.env.template
+# .env.production 只含 NEXT_PUBLIC_SELF_HOSTED_MODE，无密钥，需随仓库构建
+!.env.production
 
 # Android local build outputs and signing material.
 .gradle/
