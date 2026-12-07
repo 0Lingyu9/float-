@@ -143,6 +143,7 @@ import { canSendShellNotification, sendShellNotification } from "@/lib/shell-not
 import type { ChatSharePayload } from "@/lib/chat-share";
 import { completePendingMcpOAuthCallback } from "@/lib/tool-executor";
 import { LayoutGrid, LoaderCircle, RefreshCw } from "lucide-react";
+import { AppChunkPreloader, registerPreloadableAppComponents } from "@/components/app-chunk-preloader";
 
 function AppLoading() {
   return (
@@ -277,6 +278,35 @@ const AppMarketApp = dynamic(
   () => import("@/components/app-market/app-market-app").then((m) => m.AppMarketApp),
   { ssr: false, loading: AppLoading },
 );
+
+/* 首屏空闲时预热这些 chunk：开屏不被它们拖慢，点开应用时又已经在缓存里。 */
+registerPreloadableAppComponents([
+  PhoneCharacterApp,
+  ResourceHubApp,
+  RealityBridgeApp,
+  LifeEngineApp,
+  ArchiveRoomApp,
+  MemoArchiveApp,
+  PhotoWallApp,
+  WatchTogetherApp,
+  VnApp,
+  ReadingApp,
+  MapApp,
+  DwellingApp,
+  InterviewMagazineApp,
+  PhoneChatApp,
+  MusicApp,
+  DiaryApp,
+  XiaohongshuApp,
+  StoryApp,
+  CheckPhoneApp,
+  ShoppingApp,
+  GameHubApp,
+  MixologyApp,
+  CoCreateApp,
+  AppMarketApp,
+]);
+
 
 
 // dynamic 组件首次点击时才下载 chunk。没给 loading 的话下载期间渲染 null，
