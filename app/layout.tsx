@@ -23,6 +23,9 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
+// 与 styles/tokens.css 的 --c-page-body-bg（亮色）保持一致，splash 屏也是这个色。
+const SPLASH_BG = "#F1F2F6";
+
 export const metadata: Metadata = {
   title: "float",
   description: "float",
@@ -34,7 +37,10 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    // 首屏底色内联写死：globals.css 是一个 1.6MB 的大包（31 个 @import 合并），
+    // 在它下载解析完成之前，浏览器只能画默认白底——这就是点进来那一段白屏。
+    // 内联 style 随 HTML 一起到达，白屏变成直接出 #F1F2F6（与 splash 屏同色）。
+    <html lang="zh-CN" style={{ backgroundColor: SPLASH_BG }}>
       <head>
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <meta name="theme-color" content="#f8f7f2" />
@@ -45,7 +51,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body>
+      <body style={{ backgroundColor: SPLASH_BG }}>
         <PWAManifestInjector />
         <PWARegistrar />
         <DeviceCompatibilityBootstrap />

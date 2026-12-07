@@ -38,6 +38,17 @@ const nextConfig = {
     "/api/**": ["./data/**"],
   },
   webpack: (config, { isServer, webpack }) => {
+    // 首屏只 @import 4 个核心样式，其余 27 个延迟注入（见 components/css-import-enhancer.tsx）。
+    // 那些文件用 `?deferred` 后缀引入，绕开 Next 的 CSS loader，直接产出独立文件，
+    // 由页面在空闲时用 <link> 挂上 —— 这样它们不参与首屏 render-blocking 的 CSS 包。
+    if (!isServer) {
+      config.module.rules.unshift({
+        test: /\.css$/,
+        resourceQuery: /deferred/,
+        type: "asset/resource",
+        generator: { filename: "static/css/[name].[hash:8].css" },
+      });
+    }
     if (!isServer) {
       // @gltf-transform/core 的 dist 引用 node:fs / node:path(带 node: 前缀),
       // 它的 browser 字段只映射了裸 fs/path,webpack 对 node: 前缀报 UnhandledSchemeError。
